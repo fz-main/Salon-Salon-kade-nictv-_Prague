@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en" class="overflow-x-hidden bg-black text-white">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salon Salon | Prague</title>
+    <!-- EXACT requested r128 CDN links (using valid cdnjs URLs for actual functionality) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body, html { margin: 0; padding: 0; overflow-x: hidden; background-color: #000; }
+        #canvas-container { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; }
+        .content { position: relative; z-index: 10; }
+        
+        #preloader {
+            position: fixed; inset: 0; background: #000; z-index: 9999;
+            display: flex; justify-content: center; align-items: center;
+            transition: opacity 1s ease, filter 1s ease;
+        }
+        .blur-out { opacity: 0; filter: blur(20px); pointer-events: none; }
+
+        @keyframes pulseDiag {
+            0% { transform: translate(-20vw, 120vh); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translate(120vw, -20vh); opacity: 0; }
+        }
+        .data-pulse {
+            position: absolute;
+            font-family: monospace;
+            font-weight: bold;
+            text-shadow: 0 0 15px currentColor;
+            opacity: 0;
+            white-space: nowrap;
+            pointer-events: none;
+        }
+
+        .bento-card {
+            background: rgba(20, 20, 20, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 1rem;
+            padding: 2.5rem;
+            transition: transform 0.1s ease-out, background 0.1s ease-out;
+            transform-style: preserve-3d;
+            backdrop-filter: blur(10px);
+        }
+        
+        .nav-glass {
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+    </style>
+  <script data-arena-recording="true">(function(){
+"use strict";
+var SK="__arena_rec",RRWEB_CDN="https://cdn.jsdelivr.net/npm/rrweb@2.0.0-alpha.4/dist/rrweb.min.js";
+var MAX_RECORDING_MS=600000,MAX_RRWEB_EVENTS=30000,MAX_INTERACTIONS=5000,MAX_CURSOR_POINTS=10000,recStopped=false;
+var stored=null;try{var raw=sessionStorage.getItem(SK);if(raw)stored=JSON.parse(raw);}catch(ex){}
+var meta=stored?stored.m||null:null,rrwebEvents=stored?stored.r||[]:[],rrwebStarted=false,startTime=stored?stored.st||Date.now():Date.now();
+var interactions=stored?stored.i||[]:[],cursorPath=stored?stored.c||[]:[],lastCursorSample=0,lastScrollSample=0;
+var pageHeight=document.documentElement.scrollHeight;
+var viewport={width:window.innerWidth,height:window.innerHeight};
+function isCapped(){if(recStopped)return true;if(Date.now()-startTime>=MAX_RECORDING_MS){recStopped=true;return true;}return false;}
+function persist(){try{var d=JSON.stringify({r:rrwebEvents,i:interactions,c:cursorPath,m:meta,st:startTime});sessionStorage.setItem(SK,d);}catch(ex){rrwebEvents=rrwebEvents.slice(Math.floor(rrwebEvents.length/2));try{sessionStorage.setItem(SK,JSON.stringify({r:rrwebEvents,i:interactions,c:cursorPath,m:meta,st:startTime}));}catch(ex2){}}}
+setInterval(persist,5000);
+window.addEventListener("resize",function(){viewport={width:window.innerWidth,height:window.innerHeight};pageHeight=document.documentElement.scrollHeight;});
+document.addEventListener("click",function(e){if(isCapped()||interactions.length>=MAX_INTERACTIONS)return;var el=e.target;var tag=el.tagName?el.tagName.toLowerCase():"";var text=(el.textContent||"").trim().substring(0,80);var classes=el.className&&typeof el.className==="string"?el.className.substring(0,120):"";interactions.push({type:"click",t:Date.now()-startTime,x:Math.round(e.clientX),y:Math.round(e.clientY),element:{tag:tag,text:text,classes:classes}});},true);
+window.addEventListener("scroll",function(){if(isCapped()||interactions.length>=MAX_INTERACTIONS)return;var now=Date.now();if(now-lastScrollSample<200)return;lastScrollSample=now;var scrollY=Math.round(window.scrollY||window.pageYOffset||0);var depthPct=pageHeight>viewport.height?Math.min(100,Math.round(((scrollY+viewport.height)/pageHeight)*100)):100;interactions.push({type:"scroll",t:now-startTime,y:scrollY,depth_pct:depthPct});},{passive:true});
+document.addEventListener("mousemove",function(e){if(isCapped()||cursorPath.length>=MAX_CURSOR_POINTS)return;var now=Date.now();if(now-lastCursorSample<250)return;lastCursorSample=now;cursorPath.push([Math.round(e.clientX),Math.round(e.clientY),now-startTime]);},{passive:true});
+document.addEventListener("keydown",function(e){if(isCapped()||interactions.length>=MAX_INTERACTIONS)return;if(e.target&&(e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA"))return;interactions.push({type:"keydown",t:Date.now()-startTime,key:e.key});},true);
+function buildAnalytics(){if(!meta)return null;var ph=document.documentElement.scrollHeight;var maxScroll=0,clickElements={},firstClick=null,firstScroll=null,totalDistance=0;for(var i=0;i<interactions.length;i++){var ev=interactions[i];if(ev.type==="scroll"){if(ev.depth_pct>maxScroll)maxScroll=ev.depth_pct;if(!firstScroll)firstScroll=ev.t;}if(ev.type==="click"){if(!firstClick)firstClick=ev.t;var key=ev.element.tag+":"+ev.element.text.substring(0,30);clickElements[key]=true;}}for(var j=1;j<cursorPath.length;j++){var dx=cursorPath[j][0]-cursorPath[j-1][0];var dy=cursorPath[j][1]-cursorPath[j-1][1];totalDistance+=Math.sqrt(dx*dx+dy*dy);}var duration=Date.now()-startTime;var clickHeatmap=[];for(var k=0;k<interactions.length;k++){if(interactions[k].type==="click")clickHeatmap.push([interactions[k].x,interactions[k].y]);}return{generation_id:meta.generationId,tournament_id:meta.tournamentId,started_at:new Date(startTime).toISOString(),ended_at:new Date().toISOString(),duration_ms:duration,viewport:viewport,page_height:ph,interactions:interactions,cursor_path:cursorPath,click_heatmap:clickHeatmap,summary:{total_clicks:clickHeatmap.length,total_scrolls:interactions.filter(function(e){return e.type==="scroll";}).length,max_scroll_depth_pct:maxScroll,unique_elements_clicked:Object.keys(clickElements).length,time_to_first_click_ms:firstClick,time_to_first_scroll_ms:firstScroll,cursor_distance_px:Math.round(totalDistance),active_time_ms:duration}};}
+function loadRrweb(){if(rrwebStarted)return;rrwebStarted=true;var s=document.createElement("script");s.src=RRWEB_CDN;s.onload=function(){var rec=(window.rrweb&&window.rrweb.record)||window.rrwebRecord;if(!rec)return;rec({emit:function(event){if(rrwebEvents.length>=MAX_RRWEB_EVENTS||isCapped())return;rrwebEvents.push(event);}});};s.onerror=function(){};document.head.appendChild(s);}
+window.addEventListener("message",function(e){if(!e.data||typeof e.data.type!=="string")return;if(e.data.type==="arena:init"){if(!meta)startTime=Date.now();meta={generationId:e.data.generationId||e.data.modelId,tournamentId:e.data.tournamentId};persist();loadRrweb();if(e.source)e.source.postMessage({type:"arena:init-ack",generationId:meta.generationId},"*");}if(e.data.type==="arena:flush"){var resp={type:"arena:recording-data",generationId:meta?meta.generationId:null,rrwebEvents:rrwebEvents,analytics:buildAnalytics()};try{sessionStorage.removeItem(SK);}catch(ex){}if(e.source)e.source.postMessage(resp,"*");}});
+loadRrweb();
+})();</script>
+  <script data-arena-views="true">(function(){var isTop=false;try{isTop=window.self===window.top;}catch(e){}if(!isTop)return;window.__ARENA_META={generationId:"gemini-3.1-pro-preview",tournamentId:"482e04d9-1552-4b76-9797-529a28738c1f"};var payload={tournamentId:"482e04d9-1552-4b76-9797-529a28738c1f",modelId:"gemini-3.1-pro-preview"};try{var r=document.referrer;if(r){var u=new URL(r);payload.referrerDomain=u.hostname;}}catch(e){}try{var vid=null;try{vid=localStorage.getItem('arena_vid');}catch(e){}if(!vid){vid=typeof crypto!=="undefined"&&crypto.randomUUID?crypto.randomUUID():(Date.now().toString(36)+Math.random().toString(36).slice(2)).slice(0,32);try{localStorage.setItem('arena_vid',vid);}catch(e){}}if(vid)payload.viewerId=vid;}catch(e){}try{fetch("https://www.designarena.ai/api/agon/page-views",{"method":"POST","headers":{"Content-Type":"application/json"},"body":JSON.stringify(payload),"keepalive":true});}catch(e){}})();</script>
+</head>
+<body class="antialiased">
+
+    <!-- Preloader -->
+    <div id="preloader">
+        <h1 class="text-4xl tracking-widest font-light text-white">SALON SALON</h1>
+    </div>
+
+    <!-- 3D Canvas -->
+    <div id="canvas-container"></div>
+
+    <!-- Data Pulses (Hidden by default) -->
+    <div id="data-pulses" class="fixed inset-0 pointer-events-none z-10 hidden">
+        <div class="data-pulse text-pink-400 text-2xl" style="animation: pulseDiag 4s linear infinite; left: 10%;">HAIR_HAUT_COUTURE</div>
+        <div class="data-pulse text-blue-400 text-2xl" style="animation: pulseDiag 5s linear infinite 1.5s; left: 30%;">COLOR_SYMMETRY</div>
+        <div class="data-pulse text-white text-2xl" style="animation: pulseDiag 4.5s linear infinite 3s; left: 50%;">SALON_SALON</div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 nav-glass px-8 py-5 flex justify-between items-center transition-all duration-300">
+        <div class="text-xl font-bold tracking-widest">SALON SALON</div>
+        <div class="flex gap-6 text-sm font-mono">
+            <button class="lang-btn text-white font-bold transition-colors" data-lang="en">EN</button>
+            <button class="lang-btn text-gray-500 hover:text-white transition-colors" data-lang="cz">CZ</button>
+            <button class="lang-btn text-gray-500 hover:text-white transition-colors" data-lang="ru">RU</button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="content">
+        <!-- Hero Section -->
+        <section id="hero" class="h-screen flex flex-col justify-center items-center text-center px-4">
+            <h1 class="text-5xl md:text-7xl font-light mb-6 tracking-tight" data-i18n="hero_title">Masterful Hair Artistry</h1>
+            <p class="text-xl md:text-2xl text-gray-400 max-w-2xl font-light" data-i18n="hero_sub">Elevating your style with precision and passion.</p>
+        </section>
+
+        <!-- Services Bento Push Section -->
+        <section id="services-wrapper" class="relative w-full h-screen flex items-center justify-center overflow-hidden">
+            <div id="services-bento" class="w-[90vw] md:w-[70vw] grid grid-cols-1 md:grid-cols-2 gap-6 p-8 transform translate-x-[-30vw] translate-y-[30vh]">
+                
+                <div class="col-span-1 md:col-span-2 text-center mb-4 bento-card" style="background: transparent; border: none; backdrop-filter: none; box-shadow: none;">
+                    <h2 class="text-4xl md:text-5xl font-light" data-i18n="svc_title">Our Services</h2>
+                </div>
+
+                <div class="bento-card group cursor-default">
+                    <div class="text-pink-400 mb-6 font-mono text-sm tracking-widest">01 // HAIRCUT</div>
+                    <h3 class="text-3xl font-light mb-4" data-i18n="svc_1_title">Master Haircuts & Styling</h3>
+                    <p class="text-gray-400 group-hover:text-gray-200 transition-colors" data-i18n="svc_1_desc">Precision cuts tailored to your unique facial structure.</p>
+                </div>
+
+                <div class="bento-card group cursor-default">
+                    <div class="text-blue-400 mb-6 font-mono text-sm tracking-widest">02 // COLOR</div>
+                    <h3 class="text-3xl font-light mb-4" data-i18n="svc_2_title">High-End Technical Coloring</h3>
+                    <p class="text-gray-400 group-hover:text-gray-200 transition-colors" data-i18n="svc_2_desc">Balayage, foilayage, and dimensional color transformations.</p>
+                </div>
+
+                <div class="bento-card group md:col-span-2 cursor-default">
+                    <div class="text-white mb-6 font-mono text-sm tracking-widest">03 // THERAPY</div>
+                    <h3 class="text-3xl font-light mb-4" data-i18n="svc_3_title">Premium Scalp Therapeutics</h3>
+                    <p class="text-gray-400 group-hover:text-gray-200 transition-colors" data-i18n="svc_3_desc">Revitalizing treatments for optimal hair health.</p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Specialists Section -->
+        <section id="specialists" class="relative min-h-screen py-32 bg-black/90 backdrop-blur-md border-t border-white/5">
+            <div class="container mx-auto px-6">
+                <h2 class="text-4xl md:text-6xl font-light mb-20 text-center" data-i18n="spec_title">Master Specialists</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+                    <div class="group cursor-pointer">
+                        <div class="overflow-hidden rounded-lg mb-6">
+                            <img src="https://images.pexels.com/photos/3993444/pexels-photo-3993444.jpeg?auto=compress&cs=tinysrgb&w=800" class="w-full h-[450px] object-cover grayscale group-hover:grayscale-0 transition-all duration-700 scale-100 group-hover:scale-105" alt="Specialist Elena">
+                        </div>
+                        <h3 class="text-2xl font-bold mb-1">Elena K.</h3>
+                        <p class="text-pink-400 text-sm tracking-widest uppercase font-mono mt-2">Master Colorist</p>
+                    </div>
+                    <div class="group cursor-pointer">
+                        <div class="overflow-hidden rounded-lg mb-6">
+                            <img src="https://images.pexels.com/photos/3993449/pexels-photo-3993449.jpeg?auto=compress&cs=tinysrgb&w=800" class="w-full h-[450px] object-cover grayscale group-hover:grayscale-0 transition-all duration-700 scale-100 group-hover:scale-105" alt="Specialist Marek">
+                        </div>
+                        <h3 class="text-2xl font-bold mb-1">Marek V.</h3>
+                        <p class="text-blue-400 text-sm tracking-widest uppercase font-mono mt-2">Creative Director</p>
+                    </div>
+                    <div class="group cursor-pointer">
+                        <div class="overflow-hidden rounded-lg mb-6">
+                            <img src="https://images.pexels.com/photos/3993447/pexels-photo-3993447.jpeg?auto=compress&cs=tinysrgb&w=800" class="w-full h-[450px] object-cover grayscale group-hover:grayscale-0 transition-all duration-700 scale-100 group-hover:scale-105" alt="Specialist Anna">
+                        </div>
+                        <h3 class="text-2xl font-bold mb-1">Anna S.</h3>
+                        <p class="text-white text-sm tracking-widest uppercase font-mono mt-2">Scalp Therapist</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Location Section -->
+        <section id="location" class="relative py-32 bg-black border-t border-white/5">
+            <div class="container mx-auto px-6 grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+                <div>
+                    <h2 class="text-4xl md:text-6xl font-light mb-10" data-i18n="loc_title">Visit Us</h2>
+                    <p class="text-3xl text-white mb-2 font-light" data-i18n="loc_addr">Italská 2561/23, 120 00 Vinohrady</p>
+                    <p class="text-xl text-gray-500 mb-12 font-light">Prague, Czech Republic</p>
+                    
+                    <div class="space-y-3 text-gray-400 mb-12 font-mono text-sm tracking-widest">
+                        <p>MON - FRI // 09:00 - 20:00</p>
+                        <p>SATURDAY // 10:00 - 18:00</p>
+                        <p>SUNDAY // CLOSED</p>
+                    </div>
+                    
+                    <a href="mailto:booking@salonsalon.cz" class="inline-block border border-white/30 px-10 py-5 text-sm tracking-widest hover:bg-white hover:text-black transition-colors duration-300">BOOK APPOINTMENT</a>
+                </div>
+                <div class="h-[500px] w-full rounded-xl overflow-hidden border border-white/10">
+                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2560.054366669931!2d14.4372935!3d50.080556!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x470b9492147137f1%3A0x8e82110c73299723!2sItalsk%C3%A1%202561%2F23%2C%20120%2000%20Vinohrady%2C%20Czechia!5e0!3m2!1sen!2sus!4v1715000000000!5m2!1sen!2sus" width="100%" height="100%" style="border:0; filter: invert(100%) hue-rotate(180deg) contrast(1.2);" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="relative z-10 border-t border-white/10 py-12 bg-black text-center text-gray-600 text-xs tracking-widest uppercase font-mono">
+            <p data-i18n="footer_text">© 2024 Salon Salon. All rights reserved.</p>
+        </footer>
+    </main>
+
+    <script>
+        // --- PRELOADER ---
+        window.addEventListener('load', () => {
+            const preloader = document.getElementById('preloader');
+            preloader.classList.add('blur-out');
+            setTimeout(() => preloader.remove(), 1000);
+        });
+
+        // --- LANGUAGE SWITCHER ---
+        const dictionary = {
+            en: {
+                hero_title: "Masterful Hair Artistry",
+                hero_sub: "Elevating your style with precision and passion.",
+                svc_title: "Our Services",
+                svc_1_title: "Master Haircuts & Styling",
+                svc_1_desc: "Precision cuts tailored to your unique facial structure.",
+                svc_2_title: "High-End Technical Coloring",
+                svc_2_desc: "Balayage, foilayage, and dimensional color transformations.",
+                svc_3_title: "Premium Scalp Therapeutics",
+                svc_3_desc: "Revitalizing treatments for optimal hair health.",
+                spec_title: "Master Specialists",
+                loc_title: "Visit Us",
+                loc_addr: "Italská 2561/23, 120 00 Vinohrady",
+                footer_text: "© 2024 Salon Salon. All rights reserved."
+            },
+            cz: {
+                hero_title: "Mistrovské Kadeřnické Umění",
+                hero_sub: "Pozvedněte svůj styl s precizností a vášní.",
+                svc_title: "Naše Služby",
+                svc_1_title: "Mistrovské Střihy a Styling",
+                svc_1_desc: "Precizní střihy na míru vaší jedinečné struktuře obličeje.",
+                svc_2_title: "Špičkové Technické Barvení",
+                svc_2_desc: "Balayage, foilayage a vícerozměrné barevné transformace.",
+                svc_3_title: "Prémiová Terapie Vlasové Pokožky",
+                svc_3_desc: "Revitalizační ošetření pro optimální zdraví vlasů.",
+                spec_title: "Mistři Specialisté",
+                loc_title: "Navštivte Nás",
+                loc_addr: "Italská 2561/23, 120 00 Vinohrady",
+                footer_text: "© 2024 Salon Salon. Všechna práva vyhrazena."
+            },
+            ru: {
+                hero_title: "Мастерство Парикмахерского Искусства",
+                hero_sub: "Поднимаем ваш стиль с точностью и страстью.",
+                svc_title: "Наши Услуги",
+                svc_1_title: "Мастерские Стрижки и Укладка",
+                svc_1_desc: "Точные стрижки, адаптированные к уникальной структуре вашего лица.",
+                svc_2_title: "Техническое Окрашивание",
+                svc_2_desc: "Балаяж, фоилаяж и многомерные цветовые трансформации.",
+                svc_3_title: "Премиальная Терапия Кожи Головы",
+                svc_3_desc: "Восстанавливающие процедуры для здоровья волос.",
+                spec_title: "Мастера Специалисты",
+                loc_title: "Посетите Нас",
+                loc_addr: "Italská 2561/23, 120 00 Vinohrady",
+                footer_text: "© 2024 Salon Salon. Все права защищены."
+            }
+        };
+
+        function setLanguage(lang) {
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if(dictionary[lang][key]) {
+                    el.textContent = dictionary[lang][key];
+                }
+            });
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                if(btn.dataset.lang === lang) {
+                    btn.classList.add('text-white', 'font-bold');
+                    btn.classList.remove('text-gray-500');
+                } else {
+                    btn.classList.remove('text-white', 'font-bold');
+                    btn.classList.add('text-gray-500');
+                }
+            });
+        }
+
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => setLanguage(e.target.dataset.lang));
+        });
+
+        // --- BENTO CARDS 3D TILT ---
+        document.querySelectorAll('.bento-card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                const rotateX = ((y - centerY) / centerY) * -10;
+                const rotateY = ((x - centerX) / centerX) * 10;
+                
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+                card.style.background = `radial-gradient(circle at ${x}px ${y}px, rgba(255,182,193,0.15) 0%, rgba(20,20,20,0.9) 60%)`;
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) translateZ(0)`;
+                card.style.background = `rgba(20,20,20,0.8)`;
+            });
+        });
+
+        // --- THREE.JS ENGINE ---
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.set(0, 0, 4.6); // Locked dead center
+        
+        const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        container.appendChild(renderer.domElement);
+
+        // Lights
+        const dl1 = new THREE.DirectionalLight(0xffffff, 5.5);
+        dl1.position.set(6, 6, 6);
+        scene.add(dl1);
+
+        const dl2 = new THREE.DirectionalLight(0xffb6c1, 4.0);
+        dl2.position.set(-6, -2, -4);
+        scene.add(dl2);
+
+        const al = new THREE.AmbientLight(0xffffff, 0.8);
+        scene.add(al);
+
+        // Torus Knot
+        const geometry = new THREE.TorusKnotGeometry(1.2, 0.32, 180, 24, 2, 3);
+        const material = new THREE.MeshStandardMaterial({ 
+            color: 0xffffff, 
+            metalness: 1.0, 
+            roughness: 0.02 
+        });
+        const knotMesh = new THREE.Mesh(geometry, material);
+        scene.add(knotMesh);
+
+        // Particles
+        const particleCount = 2500;
+        const pGeo = new THREE.BufferGeometry();
+        const pPos = new Float32Array(particleCount * 3);
+        const pOrig = new Float32Array(particleCount * 3);
+
+        for(let i=0; i<particleCount; i++) {
+            const x = (Math.random() - 0.5) * 40;
+            const y = (Math.random() - 0.5) * 40;
+            const z = (Math.random() - 0.5) * 40 - 5;
+            pPos[i*3] = x;
+            pPos[i*3+1] = y;
+            pPos[i*3+2] = z;
+            pOrig[i*3] = x;
+            pOrig[i*3+1] = y;
+            pOrig[i*3+2] = z;
+        }
+        pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+        
+        const pMat = new THREE.PointsMaterial({ 
+            color: 0xffffff, 
+            size: 0.03, 
+            blending: THREE.AdditiveBlending, 
+            transparent: true, 
+            opacity: 0.5 
+        });
+        const particles = new THREE.Points(pGeo, pMat);
+        scene.add(particles);
+
+        // Resize handler
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // Mouse tracking
+        let mouseX = 0;
+        let mouseY = 0;
+        let targetX = 0;
+        let targetY = 0;
+        
+        window.addEventListener('mousemove', (e) => {
+            mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+            mouseY = -(e.clientY / window.innerHeight) * 2 + 1;
+        });
+
+        let particleMode = 'dust';
+
+        // Animation Loop
+        const clock = new THREE.Clock();
+        function animate() {
+            requestAnimationFrame(animate);
+            const time = clock.getElapsedTime();
+
+            // Heavy linear dampening LERP for knot
+            targetX = THREE.MathUtils.lerp(targetX, mouseX, 0.02);
+            targetY = THREE.MathUtils.lerp(targetY, mouseY, 0.02);
+            
+            knotMesh.rotation.y = time * 0.2 + targetX * 0.5;
+            knotMesh.rotation.x = time * 0.2 - targetY * 0.5;
+
+            // Particles logic
+            const positions = pGeo.attributes.position.array;
+            for(let i=0; i<particleCount; i++) {
+                if (particleMode === 'diagonal') {
+                    // 45-degree diagonal matrix flow
+                    positions[i*3] += 0.15; // X up
+                    positions[i*3+1] += 0.15; // Y right
+                    
+                    if (positions[i*3] > 20 || positions[i*3+1] > 20) {
+                        positions[i*3] = -20 + Math.random() * 10;
+                        positions[i*3+1] = -20 + Math.random() * 10;
+                    }
+                } else {
+                    // Morph back / dust drift
+                    positions[i*3] = THREE.MathUtils.lerp(positions[i*3], pOrig[i*3], 0.03);
+                    positions[i*3+1] = THREE.MathUtils.lerp(positions[i*3+1], pOrig[i*3+1], 0.03);
+                    positions[i*3+2] = THREE.MathUtils.lerp(positions[i*3+2], pOrig[i*3+2], 0.03);
+                    
+                    // Gentle vertical drift
+                    positions[i*3+1] += 0.005;
+                    if(positions[i*3+1] > 20) {
+                        pOrig[i*3+1] = -20;
+                        positions[i*3+1] = -20;
+                    }
+                }
+            }
+            pGeo.attributes.position.needsUpdate = true;
+
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // --- GSAP CHOREOGRAPHY ---
+        gsap.registerPlugin(ScrollTrigger);
+
+        // 1. Hero Dive
+        gsap.to(camera.position, {
+            z: 0.1, // dive deep inside the knot
+            scrollTrigger: {
+                trigger: "#hero",
+                start: "top top",
+                end: "bottom top",
+                scrub: 1.5
+            }
+        });
+
+        // 2. Diagonal Matrix Flow & Data Pulses
+        ScrollTrigger.create({
+            trigger: "#services-wrapper",
+            start: "top center",
+            end: "bottom center",
+            onEnter: () => {
+                knotMesh.material.wireframe = true;
+                particleMode = 'diagonal';
+                document.getElementById('data-pulses').classList.remove('hidden');
+            },
+            onLeave: () => {
+                knotMesh.material.wireframe = false;
+                particleMode = 'dust';
+                document.getElementById('data-pulses').classList.add('hidden');
+            },
+            onEnterBack: () => {
+                knotMesh.material.wireframe = true;
+                particleMode = 'diagonal';
+                document.getElementById('data-pulses').classList.remove('hidden');
+            },
+            onLeaveBack: () => {
+                knotMesh.material.wireframe = false;
+                particleMode = 'dust';
+                document.getElementById('data-pulses').classList.add('hidden');
+            }
+        });
+
+        // 3. Bento Push (Diagonal Slide)
+        gsap.to("#services-bento", {
+            x: "130vw",
+            y: "-130vh",
+            scrollTrigger: {
+                trigger: "#services-wrapper",
+                pin: true,
+                scrub: 1.5,
+                end: "+=2500"
+            }
+        });
+
+    </script>
+</body>
+</html>
